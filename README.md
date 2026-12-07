@@ -69,7 +69,7 @@ color b = "#FF8800";
 color c = rgb(0, 128, 255);
 ```
 
-Os nomes de cor reconhecidos são `black`, `white`, `red`, `green`, `blue`, `yellow`, `orange`, `purple`, `pink`, `brown`, `gray`, `cyan` e `magenta`.
+Os nomes de cor reconhecidos são `black`, `white`, `red`, `green`, `blue`, `yellow`, `orange`, `purple`, `pink`, `brown`, `gray`, `cyan` e `magenta`. Os nomes são escritos em minúsculas e têm os mesmos valores das cores homônimas do CSS.
 
 ### Estruturas de controle
 
@@ -499,6 +499,7 @@ Erro de execução [linha 2, coluna 12]: divisão por zero
     │   └── java/br/turtledsl/
     │       ├── Main.java           ponto de entrada
     │       ├── ast/                nós da árvore sintática abstrata
+    │       ├── lang/               tipos, cores e funções embutidas
     │       ├── parser/             léxico, sintático e construção da AST
     │       ├── semantic/           tabela de símbolos, escopos e tipos
     │       ├── backend/            interpretador e saída gráfica
@@ -570,12 +571,13 @@ Os testes automatizados usam JUnit 5.
 mvn test
 ```
 
-No momento existe apenas um teste trivial, que confirma que o ANTLR gera o parser e que o JUnit está configurado.
+No momento os testes cobrem somente a configuração do build (ANTLR e JUnit) e as definições compartilhadas entre as fases (AST, formato de erro, cores e funções embutidas).
 
 ## 10. Status do desenvolvimento
 
 - [x] Setup do projeto (Maven, ANTLR, JUnit 5, jar executável, estrutura de pastas)
 - [x] Especificação da linguagem documentada
+- [x] Definições compartilhadas (AST, formato de erro, cores e funções embutidas)
 - [ ] Análise léxica
 - [ ] Análise sintática e construção da AST
 - [ ] Análise semântica
