@@ -1,0 +1,17 @@
+// for, while, if e funções embutidas
+for i in 1..36 {
+    if (i % 2 == 0) {
+        color "blue";
+    } else {
+        color rgb(255, 136, 0);
+    }
+    forward i * 3;
+    turn 90;
+}
+
+float lado = 10;
+while (lado < 100 && heading() >= 0) {
+    forward lado;
+    turn random(80, 100);
+    lado = lado + 5;
+}

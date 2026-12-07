@@ -1,0 +1,19 @@
+// Mais de uma tartaruga
+string nome = "Turtle" + "DSL";
+turtle a = new_turtle(-80, 0);
+turtle b = new_turtle(80, 0);
+color destaque = "#FF8800";
+
+a.color destaque;
+b.color "purple";
+
+repeat 36 {
+    a.forward 10;
+    a.turn 10;
+    b.forward 10;
+    b.turn -10;
+}
+
+pen up;
+goto 100 * cos(60), 100 * sin(60);
+pen down;

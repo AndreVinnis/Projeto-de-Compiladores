@@ -1,0 +1,13 @@
+// Árvore fractal com procedimento recursivo e função
+def arvore(float tam, int nivel) {
+    if (nivel == 0) { return; }
+    forward tam;
+    turn -30; arvore(tam * 0.7, nivel - 1);
+    turn 60;  arvore(tam * 0.7, nivel - 1);
+    turn -30;
+    back tam;
+}
+
+def float dobro(float x) { return x * 2; }
+
+arvore(dobro(40), 6);

@@ -2,7 +2,7 @@
 
 Linguagem de desenho com tartaruga, inspirada no Logo, com interpretador escrito em Java. Projeto final da disciplina de Compiladores.
 
-> **Estado atual:** o projeto está na etapa de *setup*. Este documento descreve a especificação que será implementada. Hoje o jar apenas lê o arquivo informado e imprime `ainda não implementado`. Veja o [status do desenvolvimento](#10-status-do-desenvolvimento).
+> **Estado atual:** em desenvolvimento. Este documento descreve a especificação completa. As análises léxica e sintática já existem e são exercitadas pelos testes, mas ainda não foram ligadas à linha de comando, e o jar apenas lê o arquivo informado e imprime `ainda não implementado`. Veja o [status do desenvolvimento](#10-status-do-desenvolvimento).
 
 ## Sumário
 
@@ -235,7 +235,7 @@ O código-fonte passa por quatro fases em sequência, e cada uma consome o produ
 
 ### Fase 1: análise léxica
 
-O analisador léxico, gerado pelo ANTLR, agrupa os caracteres do arquivo em *tokens* (palavras reservadas, identificadores, literais e símbolos), descartando espaços e comentários. Nesta fase são detectados caracteres que não pertencem à linguagem e strings não terminadas, sempre com a indicação da linha e da coluna.
+O analisador léxico, gerado pelo ANTLR, agrupa os caracteres do arquivo em *tokens* (palavras reservadas, identificadores, literais e símbolos), descartando espaços e comentários. Nesta fase são detectados caracteres que não pertencem à linguagem, strings não terminadas, escapes desconhecidos e números inteiros grandes demais, sempre com a indicação da linha e da coluna. Todos os erros léxicos do arquivo são reportados de uma vez.
 
 ### Fase 2: análise sintática
 
@@ -354,6 +354,7 @@ As definições com `def` só podem aparecer no nível mais externo do programa.
 
 - Identificadores diferenciam maiúsculas de minúsculas e aceitam apenas letras sem acento.
 - Literais numéricos não têm sinal. Em `-30`, o `-` é o operador unário.
+- O tipo `int` tem 32 bits, e o maior literal aceito é `2147483647`.
 - Um `float` exige dígitos dos dois lados do ponto, portanto `.5` e `5.` são inválidos. Essa regra também permite ler `1..10` como `1`, `..` e `10`.
 - Strings ocupam uma única linha e aceitam os escapes `\"`, `\\`, `\n` e `\t`.
 - Não há comentário de bloco.
@@ -495,7 +496,7 @@ Erro de execução [linha 2, coluna 12]: divisão por zero
 └── src/
     ├── main/
     │   ├── antlr4/br/turtledsl/parser/
-    │   │   └── TurtleDSL.g4        gramática ANTLR (ainda um stub)
+    │   │   └── TurtleDSL.g4        gramática ANTLR
     │   └── java/br/turtledsl/
     │       ├── Main.java           ponto de entrada
     │       ├── ast/                nós da árvore sintática abstrata
@@ -563,7 +564,7 @@ java -jar target/turtledsl.jar programa.tdl [--ast] [--svg saida.svg]
 
 Os programas de exemplo ficam separados pelo resultado esperado. Os de `examples/validos` devem passar por todas as fases e produzir um desenho. Já os de `examples/invalidos` são divididos nas pastas `lexicos`, `sintaticos` e `semanticos`, de acordo com a fase que deve rejeitá-los.
 
-As pastas ainda estão vazias, e os programas serão adicionados junto com cada fase.
+Já existem programas válidos e programas com erros léxicos e sintáticos. A pasta `semanticos` será preenchida junto com a análise semântica.
 
 Os testes automatizados usam JUnit 5.
 
@@ -571,16 +572,18 @@ Os testes automatizados usam JUnit 5.
 mvn test
 ```
 
-No momento os testes cobrem somente a configuração do build (ANTLR e JUnit) e as definições compartilhadas entre as fases (AST, formato de erro, cores e funções embutidas).
+No momento os testes cobrem a configuração do build, as definições compartilhadas entre as fases e as análises léxica e sintática. Os programas de `examples` também são conferidos pelos testes, e um arquivo `.tdl` novo nessas pastas passa a ser verificado automaticamente.
 
 ## 10. Status do desenvolvimento
 
 - [x] Setup do projeto (Maven, ANTLR, JUnit 5, jar executável, estrutura de pastas)
 - [x] Especificação da linguagem documentada
 - [x] Definições compartilhadas (AST, formato de erro, cores e funções embutidas)
-- [ ] Análise léxica
-- [ ] Análise sintática e construção da AST
+- [x] Análise léxica
+- [x] Análise sintática
+- [ ] Construção da AST
 - [ ] Análise semântica
 - [ ] Interpretador e janela Swing
 - [ ] Opções `--ast` e `--svg`
-- [ ] Casos de teste válidos e inválidos
+- [ ] Integração das fases na linha de comando
+- [ ] Casos de teste válidos e inválidos (faltam os semânticos)

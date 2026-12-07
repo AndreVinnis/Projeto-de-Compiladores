@@ -1,0 +1,2 @@
+// '@' não pertence à linguagem
+int x = 10 @ 2;
