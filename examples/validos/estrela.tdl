@@ -1,0 +1,10 @@
+// Estrela de cinco pontas preenchida
+color "orange";
+width 3;
+
+fill "yellow" {
+    repeat 5 {
+        forward 100;
+        turn 144;
+    }
+}

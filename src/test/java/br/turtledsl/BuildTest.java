@@ -12,11 +12,11 @@ import org.junit.jupiter.api.Test;
 class BuildTest {
 
     @Test
-    void stubAceitaProgramaVazio() {
+    void parserAceitaProgramaVazio() {
         var lexer = new TurtleDSLLexer(CharStreams.fromString(""));
         var parser = new TurtleDSLParser(new CommonTokenStream(lexer));
 
-        parser.program();
+        parser.programa();
 
         assertEquals(0, parser.getNumberOfSyntaxErrors());
     }
