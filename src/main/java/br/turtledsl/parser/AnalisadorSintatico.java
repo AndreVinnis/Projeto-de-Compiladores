@@ -1,12 +1,13 @@
 package br.turtledsl.parser;
 
+import br.turtledsl.ast.Programa;
 import br.turtledsl.errors.Erro;
 import java.util.List;
 import java.util.Optional;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 
-/** Executa as análises léxica e sintática. */
+/** Executa as análises léxica e sintática e constrói a AST. */
 public final class AnalisadorSintatico {
 
     private static final String MARCA_DE_ORDEM_DE_BYTES = "﻿";
@@ -15,10 +16,10 @@ public final class AnalisadorSintatico {
     }
 
     /**
-     * @param arvore parse tree, presente somente quando não há erro
-     * @param erros  todos léxicos ou todos sintáticos, pois um erro léxico impede o parser
+     * @param programa AST, presente somente quando não há erro
+     * @param erros    todos léxicos ou todos sintáticos, pois um erro léxico impede o parser
      */
-    public record Resultado(Optional<TurtleDSLParser.ProgramaContext> arvore, List<Erro> erros) {
+    public record Resultado(Optional<Programa> programa, List<Erro> erros) {
     }
 
     public static Resultado analisar(String fonte) {
@@ -45,7 +46,9 @@ public final class AnalisadorSintatico {
 
         List<Erro> errosSintaticos = estrategia.erros();
         return new Resultado(
-                errosSintaticos.isEmpty() ? Optional.of(arvore) : Optional.empty(),
+                errosSintaticos.isEmpty()
+                        ? Optional.of(new AstBuilder().construir(arvore))
+                        : Optional.empty(),
                 errosSintaticos);
     }
 }

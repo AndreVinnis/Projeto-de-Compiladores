@@ -2,7 +2,7 @@
 
 Linguagem de desenho com tartaruga, inspirada no Logo, com interpretador escrito em Java. Projeto final da disciplina de Compiladores.
 
-> **Estado atual:** em desenvolvimento. Este documento descreve a especificação completa. As análises léxica e sintática já existem e são exercitadas pelos testes, mas ainda não foram ligadas à linha de comando, e o jar apenas lê o arquivo informado e imprime `ainda não implementado`. Veja o [status do desenvolvimento](#10-status-do-desenvolvimento).
+> **Estado atual:** em desenvolvimento. Este documento descreve a especificação completa. As análises léxica e sintática e a construção da AST já existem e são exercitadas pelos testes, mas ainda não foram ligadas à linha de comando, e o jar apenas lê o arquivo informado e imprime `ainda não implementado`. Veja o [status do desenvolvimento](#10-status-do-desenvolvimento).
 
 ## Sumário
 
@@ -235,7 +235,7 @@ O código-fonte passa por quatro fases em sequência, e cada uma consome o produ
 
 ### Fase 1: análise léxica
 
-O analisador léxico, gerado pelo ANTLR, agrupa os caracteres do arquivo em *tokens* (palavras reservadas, identificadores, literais e símbolos), descartando espaços e comentários. Nesta fase são detectados caracteres que não pertencem à linguagem, strings não terminadas, escapes desconhecidos e números inteiros grandes demais, sempre com a indicação da linha e da coluna. Todos os erros léxicos do arquivo são reportados de uma vez.
+O analisador léxico, gerado pelo ANTLR, agrupa os caracteres do arquivo em *tokens* (palavras reservadas, identificadores, literais e símbolos), descartando espaços e comentários. Nesta fase são detectados caracteres que não pertencem à linguagem, strings não terminadas, escapes desconhecidos, números grandes demais e números reais com mais de 5 casas decimais, sempre com a indicação da linha e da coluna. Todos os erros léxicos do arquivo são reportados de uma vez.
 
 ### Fase 2: análise sintática
 
@@ -355,6 +355,7 @@ As definições com `def` só podem aparecer no nível mais externo do programa.
 - Identificadores diferenciam maiúsculas de minúsculas e aceitam apenas letras sem acento.
 - Literais numéricos não têm sinal. Em `-30`, o `-` é o operador unário.
 - O tipo `int` tem 32 bits, e o maior literal aceito é `2147483647`.
+- Um literal `float` aceita no máximo 5 casas decimais, contando zeros à direita. Assim, `3.14159` é válido e `3.141592` não. Um valor grande demais para ser representado também é erro léxico.
 - Um `float` exige dígitos dos dois lados do ponto, portanto `.5` e `5.` são inválidos. Essa regra também permite ler `1..10` como `1`, `..` e `10`.
 - Strings ocupam uma única linha e aceitam os escapes `\"`, `\\`, `\n` e `\t`.
 - Não há comentário de bloco.
@@ -386,6 +387,10 @@ A TurtleDSL tem tipagem estática, ou seja, o tipo de cada variável, parâmetro
 | `-` (unário)          | `int` ou `float`                            | o mesmo   |
 
 Qualquer combinação fora da tabela é erro semântico, incluindo `string + int`, `string + float` e operações sobre `turtle`. A divisão entre dois `int` é inteira, de modo que `7 / 2` resulta em `3`.
+
+### Arredondamento
+
+Durante a execução, o resultado `float` de `*`, `/`, `%`, `sin`, `cos` e `sqrt` é arredondado para 5 casas decimais, com a metade se afastando do zero. Dessa forma, `1.0 / 3` resulta em `0.33333` e `2.0 / 3` em `0.66667`. As demais operações e funções não arredondam.
 
 ### Promoção e conversão
 
@@ -572,7 +577,7 @@ Os testes automatizados usam JUnit 5.
 mvn test
 ```
 
-No momento os testes cobrem a configuração do build, as definições compartilhadas entre as fases e as análises léxica e sintática. Os programas de `examples` também são conferidos pelos testes, e um arquivo `.tdl` novo nessas pastas passa a ser verificado automaticamente.
+No momento os testes cobrem a configuração do build, as definições compartilhadas entre as fases, as análises léxica e sintática e a construção e impressão da AST. Os programas de `examples` também são conferidos pelos testes, e um arquivo `.tdl` novo nessas pastas passa a ser verificado automaticamente.
 
 ## 10. Status do desenvolvimento
 
@@ -581,7 +586,7 @@ No momento os testes cobrem a configuração do build, as definições compartil
 - [x] Definições compartilhadas (AST, formato de erro, cores e funções embutidas)
 - [x] Análise léxica
 - [x] Análise sintática
-- [ ] Construção da AST
+- [x] Construção da AST
 - [ ] Análise semântica
 - [ ] Interpretador e janela Swing
 - [ ] Opções `--ast` e `--svg`
