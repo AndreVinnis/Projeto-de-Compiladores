@@ -1,0 +1,3 @@
+// Um literal float aceita no máximo 5 casas decimais
+float pi = 3.141592;
+forward pi;

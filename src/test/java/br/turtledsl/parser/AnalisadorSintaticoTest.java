@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import br.turtledsl.ast.Comando;
 import br.turtledsl.errors.Erro;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -17,10 +18,10 @@ class AnalisadorSintaticoTest {
         return AnalisadorSintatico.analisar(fonte).erros().stream().map(Erro::toString).toList();
     }
 
-    private static TurtleDSLParser.ComandoContext primeiroComando(String fonte) {
+    private static Comando primeiroComando(String fonte) {
         var resultado = AnalisadorSintatico.analisar(fonte);
         assertEquals(List.of(), resultado.erros());
-        return resultado.arvore().orElseThrow().item(0).comando();
+        return resultado.programa().orElseThrow().comandos().getFirst();
     }
 
     @ParameterizedTest
@@ -49,9 +50,9 @@ class AnalisadorSintaticoTest {
 
     @Test
     void colorComValorInicialEDeclaracaoSemElaEComando() {
-        assertInstanceOf(TurtleDSLParser.DeclaracaoContext.class,
+        assertInstanceOf(Comando.Declaracao.class,
                 primeiroComando("color c = \"red\";"));
-        assertInstanceOf(TurtleDSLParser.ComandoTartarugaContext.class,
+        assertInstanceOf(Comando.MudarCor.class,
                 primeiroComando("color c;"));
     }
 
@@ -60,10 +61,26 @@ class AnalisadorSintaticoTest {
         "int x = 10 @ 2;     # Erro léxico [linha 1, coluna 12]: caractere inválido '@'",
         "string s = \"abc;   # Erro léxico [linha 1, coluna 12]: string não terminada",
         "int x = 99999999999;# Erro léxico [linha 1, coluna 9]: número inteiro grande demais: 99999999999",
-        "int ação = 1;       # Erro léxico [linha 1, coluna 6]: caractere inválido 'ç'"
+        "int ação = 1;       # Erro léxico [linha 1, coluna 6]: caractere inválido 'ç'",
+        "float x = 3.141592; # Erro léxico [linha 1, coluna 11]: número com mais de 5 casas decimais: 3.141592"
     })
     void descreveErroLexico(String fonte, String primeiroErro) {
         assertEquals(primeiroErro, erros(fonte).getFirst());
+    }
+
+    @Test
+    void floatAceitaAteCincoCasasDecimais() {
+        assertEquals(List.of(), erros("float x = 3.14159; float y = 0.00001;"));
+        // Zeros à direita também contam como casas.
+        assertEquals(1, erros("float x = 1.000000;").size());
+    }
+
+    @Test
+    void rejeitaFloatQueViraInfinito() {
+        var encontrados = erros("float x = " + "9".repeat(400) + ".0;");
+
+        assertEquals(1, encontrados.size());
+        assertTrue(encontrados.getFirst().contains("número real grande demais"));
     }
 
     @Test

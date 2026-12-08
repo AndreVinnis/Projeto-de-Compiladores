@@ -13,6 +13,8 @@ import org.antlr.v4.runtime.Token;
  */
 final class ErrosLexicos {
 
+    private static final int MAXIMO_DE_CASAS_DECIMAIS = 5;
+
     private ErrosLexicos() {
     }
 
@@ -28,6 +30,7 @@ final class ErrosLexicos {
                 case TurtleDSLLexer.INT_LIT -> cabeEmInt(token.getText())
                         ? null
                         : "número inteiro grande demais: " + token.getText();
+                case TurtleDSLLexer.FLOAT_LIT -> erroNoFloat(token.getText());
                 default -> null;
             };
             if (mensagem != null) {
@@ -45,6 +48,18 @@ final class ErrosLexicos {
                 || Character.isSpaceChar(codigo)
                 || Character.getType(codigo) == Character.FORMAT;
         return invisivel ? "U+%04X".formatted(codigo) : "'" + caractere + "'";
+    }
+
+    /** @return a mensagem de erro, ou {@code null} se o literal for aceito */
+    private static String erroNoFloat(String literal) {
+        int casas = literal.length() - literal.indexOf('.') - 1;
+        if (casas > MAXIMO_DE_CASAS_DECIMAIS) {
+            return "número com mais de " + MAXIMO_DE_CASAS_DECIMAIS + " casas decimais: " + literal;
+        }
+        // Um valor que não cabe em double seria convertido para infinito.
+        return Double.isInfinite(Double.parseDouble(literal))
+                ? "número real grande demais: " + literal
+                : null;
     }
 
     private static boolean cabeEmInt(String digitos) {

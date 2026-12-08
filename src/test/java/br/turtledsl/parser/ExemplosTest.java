@@ -32,8 +32,13 @@ class ExemplosTest {
 
     @ParameterizedTest
     @MethodSource("validos")
-    void programaValidoNaoTemErro(Path arquivo) throws IOException {
-        assertEquals(List.of(), analisar(arquivo));
+    void programaValidoProduzAst(Path arquivo) throws IOException {
+        var resultado = AnalisadorSintatico.analisar(Files.readString(arquivo));
+
+        assertEquals(List.of(), resultado.erros());
+        var programa = resultado.programa().orElseThrow();
+        assertFalse(programa.comandos().isEmpty());
+        assertTrue(ImpressorAst.imprimir(programa).startsWith("Programa\n"));
     }
 
     @ParameterizedTest
