@@ -2,7 +2,7 @@
 
 Linguagem de desenho com tartaruga, inspirada no Logo, com interpretador escrito em Java. Projeto final da disciplina de Compiladores.
 
-> **Estado atual:** em desenvolvimento. Este documento descreve a especificação completa. As análises léxica e sintática e a construção da AST já existem e são exercitadas pelos testes, mas ainda não foram ligadas à linha de comando, e o jar apenas lê o arquivo informado e imprime `ainda não implementado`. Veja o [status do desenvolvimento](#10-status-do-desenvolvimento).
+> **Estado atual:** em desenvolvimento. Este documento descreve a especificação completa. A linha de comando já executa as análises léxica e sintática, relata os erros dessas fases e imprime a árvore com `--ast`. A análise semântica e o interpretador ainda não existem, portanto nenhum programa é executado nem desenhado. Veja o [status do desenvolvimento](#10-status-do-desenvolvimento).
 
 ## Sumário
 
@@ -546,24 +546,26 @@ O comando gera o parser, compila o código, executa os testes e produz `target/t
 
 ### Executar
 
-O que funciona hoje:
-
-```bash
-java -jar target/turtledsl.jar programa.tdl
-```
-
-O arquivo é lido e o programa imprime `ainda não implementado`.
-
-Comando **planejado** para a versão final:
-
 ```bash
 java -jar target/turtledsl.jar programa.tdl [--ast] [--svg saida.svg]
 ```
 
-| Opção               | Efeito planejado                      |
-|---------------------|---------------------------------------|
-| `--ast`             | imprime a árvore sintática abstrata   |
-| `--svg saida.svg`   | exporta o desenho para um arquivo SVG |
+| Opção               | Efeito                                                              |
+|---------------------|---------------------------------------------------------------------|
+| `--ast`             | imprime a árvore sintática abstrata e prossegue com a execução      |
+| `--svg saida.svg`   | exporta o desenho para um arquivo SVG (depende do interpretador)    |
+
+As opções podem aparecer em qualquer ordem. O código de saída do processo indica o resultado.
+
+| Código | Significado                                                                      |
+|--------|----------------------------------------------------------------------------------|
+| `0`    | sucesso                                                                          |
+| `1`    | erro no programa                                                                 |
+| `2`    | uso incorreto (argumentos inválidos ou arquivo que não pode ser lido em UTF-8)   |
+
+Os erros são escritos na saída de erro. Quando a saída é redirecionada, o interpretador grava o texto em UTF-8. O Windows PowerShell 5.1 reinterpreta essa saída com a página de código do console, e por isso os acentos podem aparecer trocados em arquivos e pipes criados por ele.
+
+**O que funciona hoje.** Um programa com erro léxico ou sintático é rejeitado com as mensagens da [seção 6](#6-mensagens-de-erro). Um programa sem esses erros tem a árvore impressa, se `--ast` for informado, e em seguida o interpretador avisa que a análise semântica ainda não está implementada e termina com código `1`. A opção `--svg` é aceita, mas ainda não produz arquivo.
 
 ## 9. Casos de teste
 
@@ -577,7 +579,7 @@ Os testes automatizados usam JUnit 5.
 mvn test
 ```
 
-No momento os testes cobrem a configuração do build, as definições compartilhadas entre as fases, as análises léxica e sintática e a construção e impressão da AST. Os programas de `examples` também são conferidos pelos testes, e um arquivo `.tdl` novo nessas pastas passa a ser verificado automaticamente.
+No momento os testes cobrem a configuração do build, as definições compartilhadas entre as fases, as análises léxica e sintática, a construção e impressão da AST e a linha de comando. Os programas de `examples` também são conferidos pelos testes, e um arquivo `.tdl` novo nessas pastas passa a ser verificado automaticamente.
 
 ## 10. Status do desenvolvimento
 
@@ -589,6 +591,7 @@ No momento os testes cobrem a configuração do build, as definições compartil
 - [x] Construção da AST
 - [ ] Análise semântica
 - [ ] Interpretador e janela Swing
-- [ ] Opções `--ast` e `--svg`
-- [ ] Integração das fases na linha de comando
+- [x] Opção `--ast`
+- [ ] Opção `--svg`
+- [x] Integração das fases na linha de comando (as fases estão encadeadas, mas a semântica e o interpretador ainda não estão implementados)
 - [ ] Casos de teste válidos e inválidos (faltam os semânticos)
