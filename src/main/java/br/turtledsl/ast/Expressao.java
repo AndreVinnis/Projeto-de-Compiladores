@@ -2,13 +2,7 @@ package br.turtledsl.ast;
 
 import java.util.List;
 
-/**
- * Expressões da linguagem. Parênteses não geram nó, pois o agrupamento já está na
- * forma da árvore.
- *
- * <p>A {@code posicao} é a do primeiro token, exceto em {@link Binaria}, que usa a do
- * operador (assim uma divisão por zero aponta para o {@code /}).
- */
+/** Expressões da linguagem. A {@code posicao} é a do primeiro token, exceto em {@link Binaria}, que usa a do operador. */
 public sealed interface Expressao extends No {
 
     record LiteralInt(Posicao posicao, int valor) implements Expressao {
@@ -18,10 +12,7 @@ public sealed interface Expressao extends No {
     record LiteralFloat(Posicao posicao, double valor) implements Expressao {
     }
 
-    /**
-     * Texto sem as aspas e com os escapes já resolvidos. Pode virar cor quando o
-     * contexto esperar {@code color}.
-     */
+    /** Texto sem as aspas e com os escapes resolvidos. */
     record LiteralString(Posicao posicao, String valor) implements Expressao {
     }
 

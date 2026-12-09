@@ -5,15 +5,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
-/**
- * Cores que um literal de string pode representar. A análise semântica usa para
- * rejeitar cores inválidas e o interpretador para converter.
- */
+/** Cores que um literal de string pode representar. */
 public final class Cores {
 
     private static final Pattern HEXADECIMAL = Pattern.compile("#[0-9a-fA-F]{6}");
 
-    /** Valores iguais aos das cores de mesmo nome em CSS. */
     private static final Map<String, Color> NOMES = Map.ofEntries(
             Map.entry("black", new Color(0x000000)),
             Map.entry("white", new Color(0xFFFFFF)),
@@ -32,11 +28,7 @@ public final class Cores {
     private Cores() {
     }
 
-    /**
-     * Converte um nome de cor (em minúsculas) ou um código {@code #RRGGBB}.
-     *
-     * @return vazio se o texto não for uma cor válida
-     */
+    /** Converte um nome de cor (minúsculas) ou {@code #RRGGBB}. Vazio se inválida. */
     public static Optional<Color> deTexto(String texto) {
         if (HEXADECIMAL.matcher(texto).matches()) {
             return Optional.of(Color.decode(texto));

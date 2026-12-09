@@ -7,10 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.antlr.v4.runtime.Token;
 
-/**
- * Levanta os erros léxicos a partir dos tokens. A gramática tem uma regra para cada
- * entrada inválida, então o lexer nunca falha e todos os erros saem de uma vez.
- */
+/** Levanta os erros léxicos a partir dos tokens, todos de uma vez. */
 final class ErrosLexicos {
 
     private static final int MAXIMO_DE_CASAS_DECIMAIS = 5;
@@ -41,7 +38,6 @@ final class ErrosLexicos {
         return erros;
     }
 
-    /** Caracteres que não aparecem na tela são mostrados pelo código Unicode. */
     private static String descreverCaractere(String caractere) {
         int codigo = caractere.codePointAt(0);
         boolean invisivel = Character.isISOControl(codigo)

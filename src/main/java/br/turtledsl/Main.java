@@ -56,12 +56,7 @@ public final class Main {
         }
     }
 
-    /**
-     * Com a saída redirecionada, o Java no Windows grava na página de código ANSI, e os
-     * acentos chegam quebrados a arquivos e a outros programas. Nesse caso a saída passa a
-     * ser UTF-8. No terminal, a codificação escolhida pelo Java é mantida. O redirecionamento
-     * é reconhecido por fluxo, quando a codificação dele é a ANSI do sistema.
-     */
+    /** Com a saída redirecionada, o Java no Windows usa a página ANSI e quebra acentos: nesse caso grava em UTF-8. */
     private static PrintStream fluxo(PrintStream padrao, FileDescriptor destino, String propriedade) {
         String codificacao = System.getProperty(propriedade, "");
         boolean redirecionada = codificacao.equalsIgnoreCase(System.getProperty("native.encoding"));
@@ -70,11 +65,7 @@ public final class Main {
                 : padrao;
     }
 
-    /**
-     * Encadeia as fases. Uma fase com erros impede as seguintes.
-     *
-     * @return o código de saída do processo
-     */
+    /** Encadeia as fases (uma com erros impede as seguintes) e devolve o código de saída. */
     static int executar(String[] args, PrintStream saida, PrintStream erros) {
         Argumentos argumentos;
         try {
@@ -119,8 +110,7 @@ public final class Main {
         } catch (ErroExecucaoException e) {
             return relatar(List.of(e.erro()), erros);
         } catch (UnsupportedOperationException e) {
-            // Provisório, até a semântica e o backend ficarem prontos. Qualquer outra
-            // UnsupportedOperationException é defeito e precisa aparecer com a pilha.
+            // Provisório, até a semântica e o backend ficarem prontos.
             if (e.getMessage() == null || !e.getMessage().contains("ainda não implementad")) {
                 throw e;
             }
@@ -136,7 +126,6 @@ public final class Main {
         return ERRO_NO_PROGRAMA;
     }
 
-    /** As opções podem vir em qualquer ordem, antes ou depois do arquivo. */
     private static Argumentos interpretarArgumentos(String[] args) throws UsoIncorretoException {
         Path arquivo = null;
         boolean imprimirAst = false;

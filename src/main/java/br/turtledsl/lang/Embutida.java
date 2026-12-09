@@ -9,10 +9,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Assinaturas das funções embutidas. Um parâmetro {@code float} também aceita
- * {@code int}, pela regra geral de promoção.
- */
+/** Assinaturas das funções embutidas. */
 public enum Embutida {
     SIN("sin", FLOAT, FLOAT),
     COS("cos", FLOAT, FLOAT),
@@ -42,11 +39,7 @@ public enum Embutida {
         return parametros;
     }
 
-    /**
-     * Tipo do resultado para argumentos dos tipos informados. Só {@code random}
-     * depende deles: devolve {@code int} quando os dois são {@code int}.
-     * Não confere quantidade nem compatibilidade, o que cabe à análise semântica.
-     */
+    /** Tipo do resultado. Só {@code random} depende dos argumentos. Não confere compatibilidade. */
     public Tipo retornoPara(List<Tipo> argumentos) {
         if (this == RANDOM && argumentos.stream().allMatch(tipo -> tipo == INT)) {
             return INT;
