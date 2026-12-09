@@ -15,7 +15,13 @@ public final class Tartaruga {
     private double espessura = 1;
 
     public Tartaruga(List<Desenho.Elemento> elementos) {
+        this(elementos, 0, 0);
+    }
+
+    public Tartaruga(List<Desenho.Elemento> elementos, double x, double y) {
         this.elementos = elementos;
+        this.x = Arredondamento.arredondar(x);
+        this.y = Arredondamento.arredondar(y);
     }
 
     public double x() {

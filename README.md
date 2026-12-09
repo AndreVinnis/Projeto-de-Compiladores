@@ -200,7 +200,7 @@ As tartarugas criadas começam com o mesmo estado inicial da padrão, exceto pel
 | `rgb(r, g, b)`     | `color`  | cor a partir de três componentes de 0 a 255        | `color v = rgb(0, 200, 0);`   |
 | `new_turtle(x, y)` | `turtle` | cria uma tartaruga na posição `(x, y)`             | `turtle b = new_turtle(9, 9);`|
 
-**Nota sobre `random`.** Com dois argumentos `int`, o resultado é um `int` no intervalo `[a, b]`. Se algum argumento for `float`, o resultado é um `float` no intervalo `[a, b)`.
+**Nota sobre funções embutidas.** Com dois argumentos `int`, `random(a, b)` devolve um `int` no intervalo `[a, b]`. Se algum argumento for `float`, devolve um `float` no intervalo `[a, b)`. Em ambos os casos, `a > b` é erro de execução. `heading()` é normalizado para o intervalo `[0, 360)`.
 
 ## 3. Como o compilador funciona
 
@@ -386,7 +386,7 @@ A TurtleDSL tem tipagem estática, ou seja, o tipo de cada variável, parâmetro
 | `!`                   | `bool`                                      | `bool`    |
 | `-` (unário)          | `int` ou `float`                            | o mesmo   |
 
-Qualquer combinação fora da tabela é erro semântico, incluindo `string + int`, `string + float` e operações sobre `turtle`. A divisão entre dois `int` é inteira, de modo que `7 / 2` resulta em `3`.
+Qualquer combinação fora da tabela é erro semântico, incluindo `string + int`, `string + float` e operações sobre `turtle`. A divisão entre dois `int` é inteira, de modo que `7 / 2` resulta em `3`. Os operadores `&&` e `||` usam curto-circuito: o operando direito só é avaliado quando necessário.
 
 ### Arredondamento
 
