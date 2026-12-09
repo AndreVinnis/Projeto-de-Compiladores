@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import br.turtledsl.errors.Erro;
 import br.turtledsl.errors.Fase;
+import br.turtledsl.semantic.AnalisadorSemantico;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -30,6 +31,10 @@ class ExemplosTest {
         return programasEm("examples/invalidos/sintaticos");
     }
 
+    static Stream<Path> semanticos() {
+        return programasEm("examples/invalidos/semanticos");
+    }
+
     @ParameterizedTest
     @MethodSource("validos")
     void programaValidoProduzAst(Path arquivo) throws IOException {
@@ -42,6 +47,14 @@ class ExemplosTest {
     }
 
     @ParameterizedTest
+    @MethodSource("validos")
+    void programaValidoPassaPelaSemantica(Path arquivo) throws IOException {
+        var programa = AnalisadorSintatico.analisar(Files.readString(arquivo)).programa().orElseThrow();
+
+        assertEquals(List.of(), new AnalisadorSemantico().analisar(programa));
+    }
+
+    @ParameterizedTest
     @MethodSource("lexicos")
     void programaComErroLexicoERejeitado(Path arquivo) throws IOException {
         rejeitadoNaFase(arquivo, Fase.LEXICA);
@@ -51,6 +64,19 @@ class ExemplosTest {
     @MethodSource("sintaticos")
     void programaComErroSintaticoERejeitado(Path arquivo) throws IOException {
         rejeitadoNaFase(arquivo, Fase.SINTATICA);
+    }
+
+    @ParameterizedTest
+    @MethodSource("semanticos")
+    void programaComErroSemanticoERejeitado(Path arquivo) throws IOException {
+        var analise = AnalisadorSintatico.analisar(Files.readString(arquivo));
+        assertEquals(List.of(), analise.erros(), "deveria passar pelo front-end: " + arquivo);
+
+        var erros = new AnalisadorSemantico().analisar(analise.programa().orElseThrow());
+
+        // Cada exemplo isola um erro, então outro erro indica que ele falha por motivo diverso.
+        assertEquals(1, erros.size(), erros::toString);
+        assertEquals(Fase.SEMANTICA, erros.get(0).fase());
     }
 
     private static void rejeitadoNaFase(Path arquivo, Fase fase) throws IOException {

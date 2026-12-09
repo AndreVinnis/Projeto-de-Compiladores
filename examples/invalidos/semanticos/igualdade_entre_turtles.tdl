@@ -1,0 +1,3 @@
+turtle a = new_turtle(0, 0);
+turtle b = new_turtle(1, 1);
+bool igual = a == b;

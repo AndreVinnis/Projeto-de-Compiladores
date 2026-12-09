@@ -1,0 +1,2 @@
+// Os nomes das funções embutidas não podem ser redeclarados
+int sin = 1;

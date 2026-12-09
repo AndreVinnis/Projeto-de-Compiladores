@@ -1,0 +1,6 @@
+// Repetir o nome no mesmo escopo é erro, mas encobrir um escopo externo não é
+int x = 1;
+{
+    int x = 2;
+}
+int x = 3;

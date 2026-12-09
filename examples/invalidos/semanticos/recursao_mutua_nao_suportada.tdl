@@ -1,0 +1,8 @@
+// Uma função só enxerga o que foi declarado antes dela
+def a(int n) {
+    b(n);
+}
+
+def b(int n) {
+    a(n);
+}

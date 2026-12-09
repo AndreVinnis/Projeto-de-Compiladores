@@ -1,0 +1,3 @@
+// forward usa uma variável que nunca foi declarada
+int passos = 4;
+forward distancia;
