@@ -12,10 +12,7 @@ import org.antlr.v4.runtime.Parser;
 import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.misc.IntervalSet;
 
-/**
- * Mantém a recuperação de erros padrão do ANTLR e troca as mensagens, que são em
- * inglês, por mensagens em português no formato do projeto.
- */
+/** Mantém a recuperação padrão do ANTLR e troca as mensagens por português no formato do projeto. */
 final class EstrategiaDeErro extends DefaultErrorStrategy {
 
     private final List<Erro> erros = new ArrayList<>();

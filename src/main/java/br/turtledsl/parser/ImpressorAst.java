@@ -6,10 +6,7 @@ import br.turtledsl.ast.No;
 import br.turtledsl.ast.Parametro;
 import br.turtledsl.ast.Programa;
 
-/**
- * Monta o texto indentado da AST, para a opção {@code --ast}. Cada linha de nó traz,
- * entre colchetes, a linha e a coluna.
- */
+/** Texto indentado da AST para {@code --ast}, com [linha, coluna] em cada nó. */
 public final class ImpressorAst {
 
     private static final String RECUO = "  ";

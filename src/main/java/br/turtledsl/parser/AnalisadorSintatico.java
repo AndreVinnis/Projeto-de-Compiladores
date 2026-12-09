@@ -15,10 +15,7 @@ public final class AnalisadorSintatico {
     private AnalisadorSintatico() {
     }
 
-    /**
-     * @param programa AST, presente somente quando não há erro
-     * @param erros    todos léxicos ou todos sintáticos, pois um erro léxico impede o parser
-     */
+    /** {@code programa} só existe sem erros. {@code erros} são todos léxicos ou todos sintáticos. */
     public record Resultado(Optional<Programa> programa, List<Erro> erros) {
     }
 

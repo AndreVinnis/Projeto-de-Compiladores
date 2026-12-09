@@ -1,4 +1,2 @@
-/**
- * Nós da árvore sintática abstrata (AST) da TurtleDSL e as interfaces para percorrê-la.
- */
+/** Nós da AST da TurtleDSL. */
 package br.turtledsl.ast;

@@ -1,4 +1,2 @@
-/**
- * Análise semântica: tabela de símbolos, escopos e checagem de tipos sobre a AST.
- */
+/** Análise semântica: tabela de símbolos, escopos e tipos. */
 package br.turtledsl.semantic;

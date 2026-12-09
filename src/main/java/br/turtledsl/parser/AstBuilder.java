@@ -13,10 +13,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import org.antlr.v4.runtime.Token;
 
-/**
- * Converte a parse tree do ANTLR na AST. Pressupõe uma árvore sem erros léxicos nem
- * sintáticos, porque a recuperação de erros do ANTLR deixa nós incompletos.
- */
+/** Converte a parse tree na AST. Pressupõe árvore sem erros léxicos nem sintáticos. */
 final class AstBuilder extends TurtleDSLBaseVisitor<No> {
 
     Programa construir(TurtleDSLParser.ProgramaContext contexto) {
@@ -27,7 +24,6 @@ final class AstBuilder extends TurtleDSLBaseVisitor<No> {
                 .toList());
     }
 
-    // ------------------------------------------------------------ estrutura
 
     private Comando definicao(TurtleDSLParser.DefinicaoContext contexto) {
         List<Parametro> parametros = contexto.parametros() == null
@@ -53,7 +49,6 @@ final class AstBuilder extends TurtleDSLBaseVisitor<No> {
                 contexto.comando().stream().map(this::comando).toList());
     }
 
-    // ------------------------------------------------------------ comandos
 
     private Comando comando(TurtleDSLParser.ComandoContext contexto) {
         return (Comando) visit(contexto);
@@ -145,7 +140,6 @@ final class AstBuilder extends TurtleDSLBaseVisitor<No> {
         };
     }
 
-    // ------------------------------------------------------------ expressões
 
     private Expressao expressao(TurtleDSLParser.ExpressaoContext contexto) {
         return (Expressao) visit(contexto);
@@ -208,7 +202,6 @@ final class AstBuilder extends TurtleDSLBaseVisitor<No> {
         return new Expressao.Variavel(posicao(contexto.getStart()), contexto.getText());
     }
 
-    /** Parênteses não geram nó. */
     @Override
     public No visitAgrupada(TurtleDSLParser.AgrupadaContext contexto) {
         return visit(contexto.expressao());
@@ -222,7 +215,6 @@ final class AstBuilder extends TurtleDSLBaseVisitor<No> {
                 contexto.IDENT().getText(), argumentos);
     }
 
-    // ------------------------------------------------------------ apoio
 
     private static Posicao posicao(Token token) {
         // O ANTLR conta colunas a partir de 0.
@@ -237,7 +229,6 @@ final class AstBuilder extends TurtleDSLBaseVisitor<No> {
                 .orElseThrow(() -> new IllegalStateException("símbolo desconhecido: " + texto));
     }
 
-    /** O lexer só entrega strings fechadas e com escapes conhecidos. */
     private static String semAspasNemEscapes(String literal) {
         var texto = new StringBuilder();
         for (int i = 1; i < literal.length() - 1; i++) {
