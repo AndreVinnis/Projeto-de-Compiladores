@@ -9,6 +9,7 @@ public record Desenho(List<Elemento> elementos, Limites limites) {
 
     public Desenho {
         elementos = List.copyOf(elementos);
+        limites = calcularLimites(elementos);
     }
 
     public Desenho(List<Elemento> elementos) {

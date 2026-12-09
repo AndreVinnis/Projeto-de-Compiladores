@@ -27,6 +27,9 @@ class ExpressoesTest {
                 Expressao.OperadorBinario.DIVISAO, inteiro(7), inteiro(2))));
         assertEquals(0.33333, interpretador.avaliarExpressao(binaria(
                 Expressao.OperadorBinario.DIVISAO, decimal(1), inteiro(3))));
+        assertEquals(0.123457, interpretador.avaliarExpressao(binaria(
+                Expressao.OperadorBinario.SOMA,
+                decimal(0.123456), decimal(0.000001))));
         assertEquals("TurtleDSL", interpretador.avaliarExpressao(binaria(
                 Expressao.OperadorBinario.SOMA, texto("Turtle"), texto("DSL"))));
     }
@@ -77,9 +80,15 @@ class ExpressoesTest {
     void errosDeDivisaoRaizRgbEIntervaloApontamPosicaoDaExpressao() {
         var interpretador = new Interpretador();
 
-        assertEquals(POSICAO, assertThrows(ErroExecucaoException.class, () ->
-                interpretador.avaliarExpressao(binaria(
-                        Expressao.OperadorBinario.RESTO, inteiro(3), inteiro(0)))).erro().posicao());
+        for (Expressao.OperadorBinario operador : List.of(
+                Expressao.OperadorBinario.DIVISAO, Expressao.OperadorBinario.RESTO)) {
+            assertEquals(POSICAO, assertThrows(ErroExecucaoException.class, () ->
+                    interpretador.avaliarExpressao(binaria(
+                            operador, inteiro(3), inteiro(0)))).erro().posicao());
+            assertEquals(POSICAO, assertThrows(ErroExecucaoException.class, () ->
+                    interpretador.avaliarExpressao(binaria(
+                            operador, decimal(3), inteiro(0)))).erro().posicao());
+        }
         assertEquals(POSICAO, assertThrows(ErroExecucaoException.class, () ->
                 interpretador.avaliarExpressao(chamada("sqrt", inteiro(-1)))).erro().posicao());
         assertEquals(POSICAO, assertThrows(ErroExecucaoException.class, () ->
