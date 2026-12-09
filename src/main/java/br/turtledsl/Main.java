@@ -110,12 +110,12 @@ public final class Main {
         } catch (ErroExecucaoException e) {
             return relatar(List.of(e.erro()), erros);
         } catch (UnsupportedOperationException e) {
-            // Provisório, até a semântica e o backend ficarem prontos.
+            // Provisório, até o backend ficar pronto.
             if (e.getMessage() == null || !e.getMessage().contains("ainda não implementad")) {
                 throw e;
             }
-            erros.println(e.getMessage() + ". O programa passou pelas análises léxica e "
-                    + "sintática, mas não foi executado.");
+            erros.println(e.getMessage() + ". O programa passou pelas análises léxica, "
+                    + "sintática e semântica, mas não foi executado.");
             return ERRO_NO_PROGRAMA;
         }
         return SUCESSO;

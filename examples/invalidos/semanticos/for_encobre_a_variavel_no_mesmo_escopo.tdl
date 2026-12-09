@@ -1,0 +1,4 @@
+// A variável do for pertence ao escopo do corpo do laço
+for i in 1..3 {
+    int i = 2;
+}

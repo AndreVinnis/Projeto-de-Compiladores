@@ -1,0 +1,5 @@
+def arvore(float tam, int nivel) {
+    forward tam;
+}
+
+int v = arvore(10, 2);
