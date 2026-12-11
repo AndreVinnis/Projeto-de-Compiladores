@@ -5,15 +5,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Representação imutável do desenho, com os elementos na ordem em que foram produzidos. */
-public record Desenho(List<Elemento> elementos, Limites limites) {
+public record Desenho(List<Elemento> elementos) {
 
     public Desenho {
         elementos = List.copyOf(elementos);
-        limites = calcularLimites(elementos);
-    }
-
-    public Desenho(List<Elemento> elementos) {
-        this(List.copyOf(elementos), calcularLimites(elementos));
     }
 
     public sealed interface Elemento permits Segmento, Area {
@@ -43,7 +38,8 @@ public record Desenho(List<Elemento> elementos, Limites limites) {
         }
     }
 
-    private static Limites calcularLimites(List<Elemento> elementos) {
+    /** Retângulo envolvente de todos os elementos. */
+    public Limites limites() {
         List<Ponto> pontos = new ArrayList<>();
         for (Elemento elemento : elementos) {
             switch (elemento) {

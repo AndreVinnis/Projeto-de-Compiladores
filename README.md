@@ -2,7 +2,7 @@
 
 Linguagem de desenho com tartaruga, inspirada no Logo, com interpretador escrito em Java. Projeto final da disciplina de Compiladores.
 
-> **Estado atual:** em desenvolvimento. Este documento descreve a especificação completa. A linha de comando já executa as análises léxica, sintática e semântica, relata os erros dessas fases e imprime a árvore com `--ast`. O interpretador ainda não existe, portanto nenhum programa é executado nem desenhado. Veja o [status do desenvolvimento](#10-status-do-desenvolvimento).
+> **Estado atual:** em desenvolvimento. Este documento descreve a especificação completa. A linha de comando já executa as análises léxica, sintática e semântica, relata os erros dessas fases e imprime a árvore com `--ast`. O núcleo do interpretador já executa os programas em memória, mas ainda não está ligado à linha de comando, portanto nada é desenhado na tela. Veja o [status do desenvolvimento](#10-status-do-desenvolvimento).
 
 ## Sumário
 
@@ -37,8 +37,6 @@ fill "yellow" {
     }
 }
 ```
-
-O caminho inclui a posição inicial e cada posição alcançada, mesmo com a caneta levantada ou durante uma chamada de função. Em blocos aninhados, cada `fill` coleta o caminho da tartaruga padrão. A área é mantida na ordem do desenho correspondente ao início do bloco, antes dos traços produzidos dentro dele, para que o preenchimento não os cubra.
 
 Os programas são gravados em arquivos com extensão `.tdl`.
 
@@ -172,6 +170,8 @@ fill "yellow" {
     }
 }
 ```
+
+O caminho inclui a posição inicial e cada posição alcançada, mesmo com a caneta levantada ou durante uma chamada de função. Em blocos aninhados, cada `fill` coleta o caminho da tartaruga padrão. A área é mantida na ordem do desenho correspondente ao início do bloco, antes dos traços produzidos dentro dele, para que o preenchimento não os cubra.
 
 ### Múltiplas tartarugas
 
@@ -392,7 +392,7 @@ Qualquer combinação fora da tabela é erro semântico, incluindo `string + int
 
 ### Arredondamento
 
-Durante a execução, o resultado `float` de `*`, `/`, `%`, `sin`, `cos` e `sqrt` é arredondado para 5 casas decimais, com a metade se afastando do zero. Dessa forma, `1.0 / 3` resulta em `0.33333` e `2.0 / 3` em `0.66667`. As demais operações e funções não arredondam.
+Durante a execução, o resultado `float` de `*`, `/`, `%`, `sin`, `cos` e `sqrt` é arredondado para 5 casas decimais, com a metade se afastando do zero. Dessa forma, `1.0 / 3` resulta em `0.33333` e `2.0 / 3` em `0.66667`. As demais operações e funções não arredondam. As coordenadas das tartarugas também são guardadas com 5 casas, para que o erro de ponto flutuante de um giro não apareça em `posx()` e `posy()`. Um cálculo cujo resultado não cabe em um `float` é erro de execução.
 
 ### Promoção e conversão
 
