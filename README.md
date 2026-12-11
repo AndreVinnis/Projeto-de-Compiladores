@@ -38,6 +38,8 @@ fill "yellow" {
 }
 ```
 
+O caminho inclui a posição inicial e cada posição alcançada, mesmo com a caneta levantada ou durante uma chamada de função. Em blocos aninhados, cada `fill` coleta o caminho da tartaruga padrão. A área é mantida na ordem do desenho correspondente ao início do bloco, antes dos traços produzidos dentro dele, para que o preenchimento não os cubra.
+
 Os programas são gravados em arquivos com extensão `.tdl`.
 
 ## 2. Recursos da linguagem
@@ -200,7 +202,7 @@ As tartarugas criadas começam com o mesmo estado inicial da padrão, exceto pel
 | `rgb(r, g, b)`     | `color`  | cor a partir de três componentes de 0 a 255        | `color v = rgb(0, 200, 0);`   |
 | `new_turtle(x, y)` | `turtle` | cria uma tartaruga na posição `(x, y)`             | `turtle b = new_turtle(9, 9);`|
 
-**Nota sobre `random`.** Com dois argumentos `int`, o resultado é um `int` no intervalo `[a, b]`. Se algum argumento for `float`, o resultado é um `float` no intervalo `[a, b)`.
+**Nota sobre funções embutidas.** Com dois argumentos `int`, `random(a, b)` devolve um `int` no intervalo `[a, b]`. Se algum argumento for `float`, devolve um `float` no intervalo `[a, b)`. Em ambos os casos, `a > b` é erro de execução. `heading()` é normalizado para o intervalo `[0, 360)`.
 
 ## 3. Como o compilador funciona
 
@@ -386,7 +388,7 @@ A TurtleDSL tem tipagem estática, ou seja, o tipo de cada variável, parâmetro
 | `!`                   | `bool`                                      | `bool`    |
 | `-` (unário)          | `int` ou `float`                            | o mesmo   |
 
-Qualquer combinação fora da tabela é erro semântico, incluindo `string + int`, `string + float` e operações sobre `turtle`. A divisão entre dois `int` é inteira, de modo que `7 / 2` resulta em `3`.
+Qualquer combinação fora da tabela é erro semântico, incluindo `string + int`, `string + float` e operações sobre `turtle`. A divisão entre dois `int` é inteira, de modo que `7 / 2` resulta em `3`. Os operadores `&&` e `||` usam curto-circuito: o operando direito só é avaliado quando necessário.
 
 ### Arredondamento
 
@@ -498,7 +500,8 @@ Erro de execução [linha 2, coluna 12]: divisão por zero
 │   └── invalidos/
 │       ├── lexicos/                programas com erro léxico
 │       ├── sintaticos/             programas com erro sintático
-│       └── semanticos/             programas com erro semântico
+│       ├── semanticos/             programas com erro semântico
+│       └── execucao/               programas com erro de execução
 └── src/
     ├── main/
     │   ├── antlr4/br/turtledsl/parser/
@@ -566,13 +569,13 @@ As opções podem aparecer em qualquer ordem. O código de saída do processo in
 
 Os erros são escritos na saída de erro. Quando a saída é redirecionada, o interpretador grava o texto em UTF-8. O Windows PowerShell 5.1 reinterpreta essa saída com a página de código do console, e por isso os acentos podem aparecer trocados em arquivos e pipes criados por ele.
 
-**O que funciona hoje.** Um programa com erro léxico, sintático ou semântico é rejeitado com as mensagens da [seção 6](#6-mensagens-de-erro). Um programa sem esses erros tem a árvore impressa, se `--ast` for informado, e em seguida o interpretador avisa que ainda não está implementado e termina com código `1`. A opção `--svg` é aceita, mas ainda não produz arquivo.
+**O que funciona hoje.** Um programa com erro léxico, sintático ou semântico é rejeitado com as mensagens da [seção 6](#6-mensagens-de-erro). O núcleo do interpretador executa a AST validada e produz um desenho em memória, com funções, recursão e preenchimentos. A linha de comando e a janela gráfica ainda não estão ligadas a esse resultado. A opção `--svg` é aceita, mas ainda não produz arquivo.
 
 ## 9. Casos de teste
 
-Os programas de exemplo ficam separados pelo resultado esperado. Os de `examples/validos` devem passar por todas as fases e produzir um desenho. Já os de `examples/invalidos` são divididos nas pastas `lexicos`, `sintaticos` e `semanticos`, de acordo com a fase que deve rejeitá-los.
+Os programas de exemplo ficam separados pelo resultado esperado. Os de `examples/validos` devem passar por todas as fases e produzir um desenho. Já os de `examples/invalidos` são divididos nas pastas `lexicos`, `sintaticos`, `semanticos` e `execucao`, de acordo com a fase que deve rejeitá-los.
 
-Já existem programas válidos e programas com erros léxicos, sintáticos e semânticos. Há um arquivo em `semanticos` para cada linha da tabela de erros da [seção 5](#erros-semânticos-detectados), além de alguns casos de escopo.
+Já existem programas válidos e programas com erros léxicos, sintáticos, semânticos e de execução. Há um arquivo em `semanticos` para cada linha da tabela de erros da [seção 5](#erros-semânticos-detectados), além de casos de execução para divisão por zero, raiz negativa, RGB fora da faixa, largura zero e recursão sem fim.
 
 Os testes automatizados usam JUnit 5.
 
@@ -580,7 +583,7 @@ Os testes automatizados usam JUnit 5.
 mvn test
 ```
 
-No momento os testes cobrem a configuração do build, as definições compartilhadas entre as fases, as análises léxica, sintática e semântica, a construção e impressão da AST e a linha de comando. Os programas de `examples` também são conferidos pelos testes, e um arquivo `.tdl` novo nessas pastas passa a ser verificado automaticamente.
+Os testes cobrem a configuração do build, as definições compartilhadas entre as fases, as análises léxica, sintática e semântica, a construção e impressão da AST, a linha de comando, a geometria e a interpretação. Os programas de `examples` também são conferidos pelos testes, e um arquivo `.tdl` novo nessas pastas passa a ser verificado automaticamente.
 
 ## 10. Status do desenvolvimento
 
@@ -591,8 +594,9 @@ No momento os testes cobrem a configuração do build, as definições compartil
 - [x] Análise sintática
 - [x] Construção da AST
 - [x] Análise semântica
-- [ ] Interpretador e janela Swing
+- [x] Núcleo do interpretador em memória (expressões, comandos, funções, recursão e fill)
+- [ ] Janela Swing e integração do núcleo com a interface gráfica
 - [x] Opção `--ast`
 - [ ] Opção `--svg`
-- [x] Integração das fases na linha de comando (as fases estão encadeadas, mas o interpretador ainda não está implementado)
-- [x] Casos de teste válidos e inválidos (léxicos, sintáticos e semânticos)
+- [ ] Integração do interpretador na linha de comando
+- [x] Casos de teste válidos e inválidos (léxicos, sintáticos, semânticos e de execução)

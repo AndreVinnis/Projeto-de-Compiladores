@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import br.turtledsl.errors.Erro;
+import br.turtledsl.errors.ErroExecucaoException;
 import br.turtledsl.errors.Fase;
+import br.turtledsl.backend.Interpretador;
 import br.turtledsl.semantic.AnalisadorSemantico;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -33,6 +35,10 @@ class ExemplosTest {
 
     static Stream<Path> semanticos() {
         return programasEm("examples/invalidos/semanticos");
+    }
+
+    static Stream<Path> execucao() {
+        return programasEm("examples/invalidos/execucao");
     }
 
     @ParameterizedTest
@@ -77,6 +83,25 @@ class ExemplosTest {
         // Cada exemplo isola um erro, então outro erro indica que ele falha por motivo diverso.
         assertEquals(1, erros.size(), erros::toString);
         assertEquals(Fase.SEMANTICA, erros.get(0).fase());
+    }
+
+    @ParameterizedTest
+    @MethodSource("execucao")
+    void programaComErroDeExecucaoFalhaNaFaseCorretaSemInterface(Path arquivo)
+            throws IOException {
+        var analise = AnalisadorSintatico.analisar(Files.readString(arquivo));
+        assertEquals(List.of(), analise.erros(), "deveria passar pela sintaxe: " + arquivo);
+        var programa = analise.programa().orElseThrow();
+        assertEquals(List.of(), new AnalisadorSemantico().analisar(programa),
+                "deveria passar pela semântica: " + arquivo);
+
+        ErroExecucaoException erro = org.junit.jupiter.api.Assertions.assertThrows(
+                ErroExecucaoException.class,
+                () -> new Interpretador().interpretar(programa));
+
+        assertEquals(Fase.EXECUCAO, erro.erro().fase());
+        assertTrue(erro.erro().posicao().linha() > 0);
+        assertTrue(erro.erro().posicao().coluna() > 0);
     }
 
     private static void rejeitadoNaFase(Path arquivo, Fase fase) throws IOException {
