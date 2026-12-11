@@ -3,6 +3,7 @@ package br.turtledsl.backend;
 import br.turtledsl.ast.Comando;
 import br.turtledsl.ast.Expressao;
 import br.turtledsl.ast.Parametro;
+import br.turtledsl.ast.Posicao;
 import br.turtledsl.ast.Programa;
 import br.turtledsl.errors.ErroExecucaoException;
 import br.turtledsl.lang.Cores;
@@ -169,6 +170,8 @@ public class Interpretador {
                 } else {
                     tartaruga.tras(distancia);
                 }
+                exigirFinito(tartaruga.x(), mover.posicao());
+                exigirFinito(tartaruga.y(), mover.posicao());
                 registrarPontoPreenchimento(tartaruga);
                 yield Fluxo.CONTINUA;
             }
@@ -262,20 +265,21 @@ public class Interpretador {
     private Fluxo executarPara(Comando.Para para) {
         int inicio = (Integer) avaliarExpressao(para.inicio());
         int fim = (Integer) avaliarExpressao(para.fim());
-        ambiente.abrirEscopo();
-        try {
-            ambiente.declarar(para.variavel(), Tipo.INT, inicio, para.posicao());
-            for (long i = inicio; i <= fim; i++) {
-                ambiente.atribuir(para.variavel(), (int) i, para.posicao());
+        // long evita que o contador dê a volta quando o fim é o maior int.
+        for (long i = inicio; i <= fim; i++) {
+            // Um escopo por volta, compartilhado entre a variável de controle e o corpo.
+            ambiente.abrirEscopo();
+            try {
+                ambiente.declarar(para.variavel(), Tipo.INT, (int) i, para.posicao());
                 Fluxo fluxo = executarComandos(para.corpo().comandos());
                 if (fluxo.retornou()) {
                     return fluxo;
                 }
+            } finally {
+                ambiente.fecharEscopo();
             }
-            return Fluxo.CONTINUA;
-        } finally {
-            ambiente.fecharEscopo();
         }
+        return Fluxo.CONTINUA;
     }
 
     private Fluxo executarBloco(Comando.Bloco bloco) {
@@ -384,10 +388,17 @@ public class Interpretador {
             case RESTO -> a % b;
             default -> throw new IllegalStateException("operador aritmético inesperado");
         };
+        exigirFinito(resultado, binaria.posicao());
         return switch (operador) {
             case MULTIPLICACAO, DIVISAO, RESTO -> Arredondamento.arredondar(resultado);
             default -> resultado;
         };
+    }
+
+    private static void exigirFinito(double valor, Posicao posicao) {
+        if (!Double.isFinite(valor)) {
+            throw new ErroExecucaoException(posicao, "número grande demais para um float");
+        }
     }
 
     private static boolean iguais(Object esquerda, Object direita) {
@@ -398,7 +409,10 @@ public class Interpretador {
     }
 
     private static int comparar(Object esquerda, Object direita) {
-        return Double.compare(((Number) esquerda).doubleValue(), ((Number) direita).doubleValue());
+        double a = ((Number) esquerda).doubleValue();
+        double b = ((Number) direita).doubleValue();
+        // Double.compare não serve aqui: ele considera -0.0 menor que 0.0.
+        return a < b ? -1 : a > b ? 1 : 0;
     }
 
     private Object avaliarChamada(Expressao.Chamada chamada) {
@@ -492,7 +506,9 @@ public class Interpretador {
         }
         double a = inicio.doubleValue();
         double b = fim.doubleValue();
-        return a == b ? a : a + aleatorio.nextDouble() * (b - a);
+        double sorteado = a == b ? a : a + aleatorio.nextDouble() * (b - a);
+        exigirFinito(sorteado, chamada.posicao());
+        return sorteado;
     }
 
     private static Color corRgb(Expressao.Chamada chamada, List<Object> argumentos) {

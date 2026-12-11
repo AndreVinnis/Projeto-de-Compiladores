@@ -176,6 +176,39 @@ class InterpretadorTest {
     }
 
     @Test
+    void forPermiteDeclararVariavelNoCorpoEmTodasAsVoltas() {
+        Desenho desenho = interpretar("""
+                for i in 1..3 {
+                    int passo = i;
+                    forward passo;
+                }
+                """);
+
+        assertEquals(3, desenho.elementos().size());
+        assertEquals(6, ((Desenho.Segmento) desenho.elementos().get(2)).y2());
+    }
+
+    @Test
+    void zeroNegativoNaoEMenorQueZero() {
+        Desenho desenho = interpretar("""
+                float zero = 0.0;
+                if (-zero < 0) { forward 1; }
+                """);
+
+        assertTrue(desenho.elementos().isEmpty());
+    }
+
+    @Test
+    void estouroDeFloatProduzErroDeExecucao() {
+        String grande = "1" + "0".repeat(308) + ".0";
+
+        assertPosicaoErro("float x = " + grande + ";\nx = x * x;", new Posicao(2, 7));
+        assertPosicaoErro("float x = " + grande + ";\nx = x + x;", new Posicao(2, 7));
+        assertPosicaoErro("float x = " + grande + ";\nforward x;\nforward x;",
+                new Posicao(3, 1));
+    }
+
+    @Test
     void errosDeExecucaoApontamPosicaoDoNoCulpado() {
         assertPosicaoErro("float x = 1.0 / 0;", new Posicao(1, 15));
         assertPosicaoErro("float x = sqrt(-1);", new Posicao(1, 11));
