@@ -10,6 +10,9 @@ import br.turtledsl.lang.Cores;
 import br.turtledsl.lang.Embutida;
 import br.turtledsl.lang.Tipo;
 import java.awt.Color;
+import java.awt.GraphicsEnvironment;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -89,9 +92,23 @@ public class Interpretador {
         return resultado.get();
     }
 
-    /** Executa o programa e mostra o desenho. Pressupõe semântica sem erros. */
+    /**
+     * Executa o programa e mostra o desenho. Pressupõe semântica sem erros. Com saída SVG, só grava
+     * o arquivo; sem ela, abre a janela, exceto em ambiente sem interface gráfica.
+     *
+     * @throws UncheckedIOException se o SVG não puder ser gravado
+     */
     public void executar(Programa programa, Optional<Path> saidaSvg) {
-        throw new UnsupportedOperationException("Interpretador ainda não implementado");
+        Desenho desenho = interpretar(programa);
+        if (saidaSvg.isPresent()) {
+            try {
+                ExportadorSvg.gravar(desenho, saidaSvg.get());
+            } catch (IOException erro) {
+                throw new UncheckedIOException(erro);
+            }
+        } else if (!GraphicsEnvironment.isHeadless()) {
+            JanelaDesenho.abrir(desenho);
+        }
     }
 
     Object avaliarExpressao(Expressao expressao) {

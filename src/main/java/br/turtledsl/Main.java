@@ -11,8 +11,10 @@ import java.io.FileDescriptor;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AccessDeniedException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.NoSuchFileException;
@@ -109,16 +111,21 @@ public final class Main {
             new Interpretador().executar(programa, argumentos.saidaSvg());
         } catch (ErroExecucaoException e) {
             return relatar(List.of(e.erro()), erros);
-        } catch (UnsupportedOperationException e) {
-            // Provisório, até o backend ficar pronto.
-            if (e.getMessage() == null || !e.getMessage().contains("ainda não implementad")) {
-                throw e;
-            }
-            erros.println(e.getMessage() + ". O programa passou pelas análises léxica, "
-                    + "sintática e semântica, mas não foi executado.");
-            return ERRO_NO_PROGRAMA;
+        } catch (UncheckedIOException e) {
+            erros.println(falhaAoGravar(argumentos.saidaSvg().orElseThrow(), e.getCause()));
+            return USO_INCORRETO;
         }
         return SUCESSO;
+    }
+
+    private static String falhaAoGravar(Path destino, IOException causa) {
+        if (causa instanceof NoSuchFileException) {
+            return "Não foi possível gravar " + destino + ": a pasta de destino não existe.";
+        }
+        if (causa instanceof AccessDeniedException) {
+            return "Sem permissão para gravar " + destino + ".";
+        }
+        return "Não foi possível gravar " + destino + ": " + causa;
     }
 
     private static int relatar(List<Erro> encontrados, PrintStream erros) {

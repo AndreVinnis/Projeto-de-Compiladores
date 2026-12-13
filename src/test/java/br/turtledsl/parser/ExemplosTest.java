@@ -14,11 +14,13 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-/** Passa os programas de {@code examples/} pelo front-end. */
+/** Passa os programas de {@code examples/} pelas fases; os válidos são exportados em SVG. */
 class ExemplosTest {
 
     static Stream<Path> validos() {
@@ -58,6 +60,19 @@ class ExemplosTest {
         var programa = AnalisadorSintatico.analisar(Files.readString(arquivo)).programa().orElseThrow();
 
         assertEquals(List.of(), new AnalisadorSemantico().analisar(programa));
+    }
+
+    @ParameterizedTest
+    @MethodSource("validos")
+    void programaValidoExportaSvg(Path arquivo, @TempDir Path pasta) throws IOException {
+        var programa = AnalisadorSintatico.analisar(Files.readString(arquivo)).programa().orElseThrow();
+        Path svg = pasta.resolve("saida.svg");
+
+        new Interpretador().executar(programa, Optional.of(svg));
+
+        String conteudo = Files.readString(svg);
+        assertTrue(conteudo.contains("<line "), conteudo);
+        assertTrue(conteudo.endsWith("</svg>\n"), conteudo);
     }
 
     @ParameterizedTest

@@ -1,0 +1,42 @@
+// Casa com preenchimentos, procedimento e função
+def quadrado(float lado) {
+    repeat 4 {
+        forward lado;
+        turn 90;
+    }
+}
+
+def float metade(float x) { return x / 2; }
+
+width 2;
+pen up;
+goto -60, -80;
+pen down;
+
+// Paredes: o caminho do fill inclui os movimentos feitos dentro do procedimento
+fill "#C8A165" {
+    quadrado(120);
+}
+
+// Telhado
+pen up;
+goto -70, 40;
+pen down;
+color "brown";
+fill "red" {
+    goto 0, 110;
+    goto 70, 40;
+    goto -70, 40;
+}
+
+// Porta
+pen up;
+goto -15, -80;
+pen down;
+fill "white" {
+    forward 50;
+    turn 90;
+    forward metade(60);
+    turn 90;
+    forward 50;
+}

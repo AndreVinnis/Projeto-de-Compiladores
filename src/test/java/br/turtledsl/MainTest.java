@@ -1,6 +1,7 @@
 package br.turtledsl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
@@ -15,8 +16,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
- * Linha de comando. Os casos param no front-end de propósito, para não dependerem da
- * semântica nem do backend.
+ * Linha de comando. Nenhum caso abre a janela do desenho: eles param no front-end ou na
+ * semântica, falham na execução ou usam {@code --svg}, que grava o arquivo em vez de abrir a
+ * janela. O surefire ainda roda os testes sem interface gráfica.
  */
 class MainTest {
 
@@ -68,12 +70,56 @@ class MainTest {
 
     @Test
     void opcaoAstImprimeAArvore() throws IOException {
-        // Variável não declarada: quando a semântica existir, a execução para nela.
+        // Variável não declarada: a execução para na semântica, sem abrir a janela.
         Path arquivo = programa("forward x;\n");
 
         executar("--ast", arquivo.toString());
 
         assertTrue(texto(saida).startsWith("Programa\n  Mover frente [1:1]\n"), texto(saida));
+    }
+
+    @Test
+    void opcaoSvgGravaOArquivoESaiComSucesso() throws IOException {
+        Path arquivo = programa("forward 100;\n");
+        Path svg = pasta.resolve("saida.svg");
+
+        assertEquals(Main.SUCESSO, executar(arquivo.toString(), "--svg", svg.toString()));
+
+        assertEquals("", texto(erros));
+        String conteudo = Files.readString(svg, StandardCharsets.UTF_8);
+        assertTrue(conteudo.contains("<line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"-100\""), conteudo);
+    }
+
+    @Test
+    void erroDeExecucaoSaiComUmENaoGravaOSvg() throws IOException {
+        Path arquivo = programa("int zero = 0;\nforward 10 / zero;\n");
+        Path svg = pasta.resolve("saida.svg");
+
+        assertEquals(Main.ERRO_NO_PROGRAMA, executar(arquivo.toString(), "--svg", svg.toString()));
+
+        assertEquals("Erro de execução [linha 2, coluna 12]: divisão por zero",
+                texto(erros).strip());
+        assertFalse(Files.exists(svg));
+    }
+
+    @Test
+    void erroDeExecucaoSemSvgSaiComUm() throws IOException {
+        Path arquivo = programa("forward sqrt(-1);\n");
+
+        assertEquals(Main.ERRO_NO_PROGRAMA, executar(arquivo.toString()));
+
+        assertTrue(texto(erros).startsWith("Erro de execução [linha 1, coluna 9]: "), texto(erros));
+    }
+
+    @Test
+    void svgEmPastaInexistenteSaiComDois() throws IOException {
+        Path arquivo = programa("forward 100;\n");
+        Path svg = pasta.resolve("nao_existe").resolve("saida.svg");
+
+        assertEquals(Main.USO_INCORRETO, executar(arquivo.toString(), "--svg", svg.toString()));
+
+        assertTrue(texto(erros).startsWith("Não foi possível gravar " + svg), texto(erros));
+        assertEquals("", texto(saida));
     }
 
     private int executar(String... args) {
