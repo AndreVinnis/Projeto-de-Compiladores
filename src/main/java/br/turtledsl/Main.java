@@ -92,6 +92,11 @@ public final class Main {
             return USO_INCORRETO;
         }
 
+        if (argumentos.saidaSvg().filter(svg -> mesmoArquivo(svg, argumentos.arquivo())).isPresent()) {
+            erros.println("A saída do --svg não pode ser o próprio programa: " + argumentos.arquivo());
+            return USO_INCORRETO;
+        }
+
         var analise = AnalisadorSintatico.analisar(fonte);
         if (analise.programa().isEmpty()) {
             return relatar(analise.erros(), erros);
@@ -118,7 +123,20 @@ public final class Main {
         return SUCESSO;
     }
 
+    private static boolean mesmoArquivo(Path destino, Path programa) {
+        try {
+            return Files.exists(destino) && Files.isSameFile(destino, programa);
+        } catch (IOException e) {
+            // Destino que não pode ser consultado: a gravação relata o problema.
+            return false;
+        }
+    }
+
     private static String falhaAoGravar(Path destino, IOException causa) {
+        // No Windows, gravar sobre uma pasta chega como AccessDeniedException.
+        if (Files.isDirectory(destino)) {
+            return "Não foi possível gravar " + destino + ": o destino é uma pasta.";
+        }
         if (causa instanceof NoSuchFileException) {
             return "Não foi possível gravar " + destino + ": a pasta de destino não existe.";
         }

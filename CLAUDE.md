@@ -24,7 +24,7 @@ mvn clean package
 - Áreas de `fill` com menos de 3 vértices são ignoradas na saída gráfica (SVG e Swing).
 - Na exportação SVG, o `viewBox` usa margem de 10 unidades em cada lado dos limites do desenho; desenhos sem elementos visíveis usam um quadrado padrão de 400×400 centrado na origem. Números são formatados com até 5 casas decimais, sem notação científica nem zeros à direita (`Locale.ROOT`).
 - Na janela Swing (tamanho inicial 800×600, `DISPOSE_ON_CLOSE`), a origem do programa fica sempre no centro com margem de 10 px; a escala só diminui quando o desenho não cabe (pela maior distância dos limites até a origem), nunca amplia, e a espessura acompanha a escala.
-- `--svg` grava o arquivo em UTF-8 e não abre a janela. Sem `--svg`, a janela só abre quando `GraphicsEnvironment.isHeadless()` é falso. Erros de E/S ao gravar o SVG saem com código 2.
+- `--svg` grava o arquivo em UTF-8 e não abre a janela. Sem `--svg`, a janela só abre quando `GraphicsEnvironment.isHeadless()` é falso. Erros de E/S ao gravar o SVG saem com código 2, assim como um destino que seja o próprio programa (evita sobrescrever o fonte).
 - O `maven-surefire-plugin` executa os testes com `-Djava.awt.headless=true` para impedir a abertura de janelas.
 
 ## Próximos passos

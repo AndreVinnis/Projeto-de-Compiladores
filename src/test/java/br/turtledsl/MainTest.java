@@ -122,6 +122,28 @@ class MainTest {
         assertEquals("", texto(saida));
     }
 
+    @Test
+    void svgSobreOProprioProgramaSaiComDoisESemSobrescrever() throws IOException {
+        Path arquivo = programa("forward 100;\n");
+        Path mesmoArquivo = pasta.resolve(".").resolve(arquivo.getFileName());
+
+        assertEquals(Main.USO_INCORRETO,
+                executar(arquivo.toString(), "--svg", mesmoArquivo.toString()));
+
+        assertTrue(texto(erros).startsWith("A saída do --svg não pode ser o próprio programa"),
+                texto(erros));
+        assertEquals("forward 100;\n", Files.readString(arquivo, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void svgSobreUmaPastaSaiComDois() throws IOException {
+        Path arquivo = programa("forward 100;\n");
+
+        assertEquals(Main.USO_INCORRETO, executar(arquivo.toString(), "--svg", pasta.toString()));
+
+        assertTrue(texto(erros).strip().endsWith("o destino é uma pasta."), texto(erros));
+    }
+
     private int executar(String... args) {
         return Main.executar(args,
                 new PrintStream(saida, true, StandardCharsets.UTF_8),

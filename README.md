@@ -559,7 +559,7 @@ java -jar target/turtledsl.jar programa.tdl [--ast] [--svg saida.svg]
 | `--ast`             | imprime a árvore sintática abstrata e prossegue com a execução      |
 | `--svg saida.svg`   | exporta o desenho para um arquivo SVG em UTF-8, sem abrir a janela  |
 
-As opções podem aparecer em qualquer ordem. Sem `--svg`, o desenho é exibido em uma janela Swing (exceto em ambientes sem interface gráfica, nos quais nenhuma janela é aberta). O código de saída do processo indica o resultado.
+As opções podem aparecer em qualquer ordem. O destino do `--svg` é substituído se já existir, mas não pode ser o próprio programa. Sem `--svg`, o desenho é exibido em uma janela Swing (exceto em ambientes sem interface gráfica, nos quais nenhuma janela é aberta). O código de saída do processo indica o resultado.
 
 | Código | Significado                                                                                  |
 |--------|----------------------------------------------------------------------------------------------|
