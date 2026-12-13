@@ -2,7 +2,7 @@
 
 Linguagem de desenho com tartaruga, inspirada no Logo, com interpretador escrito em Java. Projeto final da disciplina de Compiladores.
 
-> **Estado atual:** em desenvolvimento. Este documento descreve a especificação completa. A linha de comando já executa as análises léxica, sintática e semântica, relata os erros dessas fases e imprime a árvore com `--ast`. O núcleo do interpretador já executa os programas em memória, mas ainda não está ligado à linha de comando, portanto nada é desenhado na tela. Veja o [status do desenvolvimento](#10-status-do-desenvolvimento).
+> **Estado atual:** completo. Todas as fases — análise léxica, sintática, semântica e interpretação — estão integradas à linha de comando, com exibição do desenho em janela Swing, exportação para SVG (`--svg`) e impressão da AST (`--ast`). Veja o [status do desenvolvimento](#10-status-do-desenvolvimento).
 
 ## Sumário
 
@@ -557,19 +557,19 @@ java -jar target/turtledsl.jar programa.tdl [--ast] [--svg saida.svg]
 | Opção               | Efeito                                                              |
 |---------------------|---------------------------------------------------------------------|
 | `--ast`             | imprime a árvore sintática abstrata e prossegue com a execução      |
-| `--svg saida.svg`   | exporta o desenho para um arquivo SVG (depende do interpretador)    |
+| `--svg saida.svg`   | exporta o desenho para um arquivo SVG em UTF-8, sem abrir a janela  |
 
-As opções podem aparecer em qualquer ordem. O código de saída do processo indica o resultado.
+As opções podem aparecer em qualquer ordem. Sem `--svg`, o desenho é exibido em uma janela Swing (exceto em ambientes sem interface gráfica, nos quais nenhuma janela é aberta). O código de saída do processo indica o resultado.
 
-| Código | Significado                                                                      |
-|--------|----------------------------------------------------------------------------------|
-| `0`    | sucesso                                                                          |
-| `1`    | erro no programa                                                                 |
-| `2`    | uso incorreto (argumentos inválidos ou arquivo que não pode ser lido em UTF-8)   |
+| Código | Significado                                                                                  |
+|--------|----------------------------------------------------------------------------------------------|
+| `0`    | sucesso                                                                                      |
+| `1`    | erro no programa                                                                             |
+| `2`    | uso incorreto (argumentos inválidos, arquivo ilegível em UTF-8 ou erro ao gravar o SVG)      |
 
 Os erros são escritos na saída de erro. Quando a saída é redirecionada, o interpretador grava o texto em UTF-8. O Windows PowerShell 5.1 reinterpreta essa saída com a página de código do console, e por isso os acentos podem aparecer trocados em arquivos e pipes criados por ele.
 
-**O que funciona hoje.** Um programa com erro léxico, sintático ou semântico é rejeitado com as mensagens da [seção 6](#6-mensagens-de-erro). O núcleo do interpretador executa a AST validada e produz um desenho em memória, com funções, recursão e preenchimentos. A linha de comando e a janela gráfica ainda não estão ligadas a esse resultado. A opção `--svg` é aceita, mas ainda não produz arquivo.
+**O que funciona hoje.** Todas as fases estão integradas na linha de comando: programas com erro léxico, sintático, semântico ou de execução são rejeitados com as mensagens da [seção 6](#6-mensagens-de-erro), e programas válidos exibem o desenho na janela Swing ou o exportam para SVG com `--svg`.
 
 ## 9. Casos de teste
 
@@ -583,7 +583,7 @@ Os testes automatizados usam JUnit 5.
 mvn test
 ```
 
-Os testes cobrem a configuração do build, as definições compartilhadas entre as fases, as análises léxica, sintática e semântica, a construção e impressão da AST, a linha de comando, a geometria e a interpretação. Os programas de `examples` também são conferidos pelos testes, e um arquivo `.tdl` novo nessas pastas passa a ser verificado automaticamente.
+Os testes cobrem a configuração do build, as definições compartilhadas entre as fases, as análises léxica, sintática e semântica, a construção e impressão da AST, a linha de comando, a geometria, a interpretação, a exportação SVG, a conversão de coordenadas e a pintura em imagem (sem abrir janela, em modo *headless*). Os programas de `examples` também são conferidos pelos testes, e um arquivo `.tdl` novo nessas pastas passa a ser verificado automaticamente.
 
 ## 10. Status do desenvolvimento
 
@@ -595,8 +595,8 @@ Os testes cobrem a configuração do build, as definições compartilhadas entre
 - [x] Construção da AST
 - [x] Análise semântica
 - [x] Núcleo do interpretador em memória (expressões, comandos, funções, recursão e fill)
-- [ ] Janela Swing e integração do núcleo com a interface gráfica
+- [x] Janela Swing e integração do núcleo com a interface gráfica
 - [x] Opção `--ast`
-- [ ] Opção `--svg`
-- [ ] Integração do interpretador na linha de comando
+- [x] Opção `--svg`
+- [x] Integração do interpretador na linha de comando
 - [x] Casos de teste válidos e inválidos (léxicos, sintáticos, semânticos e de execução)

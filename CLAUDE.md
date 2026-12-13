@@ -21,9 +21,12 @@ mvn clean package
 - O caminho de `fill` contém a posição inicial e cada posição alcançada pela tartaruga padrão, inclusive com a caneta levantada e em chamadas de função. Em preenchimentos aninhados, cada caminho ativo recebe os movimentos da tartaruga padrão. A área ocupa na lista de elementos o lugar correspondente ao início do bloco, ficando atrás dos traços produzidos dentro dele.
 - O retângulo envolvente inclui metade da espessura de cada segmento. Um desenho vazio tem limites `(0, 0, 0, 0)`.
 - A interpretação limita a profundidade de chamadas a 2000 e executa em uma thread com pilha solicitada de 512 MiB para produzir um erro de execução antes de um estouro de pilha.
+- Áreas de `fill` com menos de 3 vértices são ignoradas na saída gráfica (SVG e Swing).
+- Na exportação SVG, o `viewBox` usa margem de 10 unidades em cada lado dos limites do desenho; desenhos sem elementos visíveis usam um quadrado padrão de 400×400 centrado na origem. Números são formatados com até 5 casas decimais, sem notação científica nem zeros à direita (`Locale.ROOT`).
+- Na janela Swing (tamanho inicial 800×600, `DISPOSE_ON_CLOSE`), a origem do programa fica sempre no centro com margem de 10 px; a escala só diminui quando o desenho não cabe (pela maior distância dos limites até a origem), nunca amplia, e a espessura acompanha a escala.
+- `--svg` grava o arquivo em UTF-8 e não abre a janela. Sem `--svg`, a janela só abre quando `GraphicsEnvironment.isHeadless()` é falso. Erros de E/S ao gravar o SVG saem com código 2.
+- O `maven-surefire-plugin` executa os testes com `-Djava.awt.headless=true` para impedir a abertura de janelas.
 
 ## Próximos passos
 
-- Ligar `Interpretador.executar(...)` ao resultado em memória e à interface gráfica.
-- Implementar a janela Swing e a exportação SVG, fora do núcleo entregue nesta etapa.
-- Integrar a execução do desenho à linha de comando depois que a saída gráfica estiver disponível.
+- Todas as etapas previstas na especificação foram concluídas.
