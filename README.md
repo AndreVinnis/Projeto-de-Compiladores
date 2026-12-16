@@ -2,7 +2,7 @@
 
 Linguagem de desenho com tartaruga, inspirada no Logo, com interpretador escrito em Java. Projeto final da disciplina de Compiladores.
 
-**Equipe:** André Vinícius Barros Macambira, Myllena Medeiros e Rafael Soares Felix.
+**Equipe:** André Vinícius Barros Macambira, Myllena de Sousa Medeiros e Rafael Soares Felix.
 
 > **Estado atual:** completo. Todas as fases — análise léxica, sintática, semântica e interpretação — estão integradas à linha de comando, com exibição do desenho em janela Swing, exportação para SVG (`--svg`) e impressão da AST (`--ast`). Veja o [status do desenvolvimento](#10-status-do-desenvolvimento).
 
