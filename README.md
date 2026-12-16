@@ -2,6 +2,8 @@
 
 Linguagem de desenho com tartaruga, inspirada no Logo, com interpretador escrito em Java. Projeto final da disciplina de Compiladores.
 
+**Equipe:** André Vinícius Barros Macambira, Myllena Medeiros e Rafael Soares Felix.
+
 > **Estado atual:** completo. Todas as fases — análise léxica, sintática, semântica e interpretação — estão integradas à linha de comando, com exibição do desenho em janela Swing, exportação para SVG (`--svg`) e impressão da AST (`--ast`). Veja o [status do desenvolvimento](#10-status-do-desenvolvimento).
 
 ## Sumário
@@ -392,7 +394,7 @@ Qualquer combinação fora da tabela é erro semântico, incluindo `string + int
 
 ### Arredondamento
 
-Durante a execução, o resultado `float` de `*`, `/`, `%`, `sin`, `cos` e `sqrt` é arredondado para 5 casas decimais, com a metade se afastando do zero. Dessa forma, `1.0 / 3` resulta em `0.33333` e `2.0 / 3` em `0.66667`. As demais operações e funções não arredondam. As coordenadas das tartarugas também são guardadas com 5 casas, para que o erro de ponto flutuante de um giro não apareça em `posx()` e `posy()`. Um cálculo cujo resultado não cabe em um `float` é erro de execução.
+Durante a execução, o resultado `float` de `*`, `/`, `%`, `sin`, `cos` e `sqrt` é arredondado para 5 casas decimais, com a metade se afastando do zero. Dessa forma, `1.0 / 3` resulta em `0.33333` e `2.0 / 3` em `0.66667`. As demais operações e funções não arredondam. As coordenadas das tartarugas também são guardadas com 5 casas, para que o erro de ponto flutuante de um giro não apareça em `posx()` e `posy()`. Um cálculo cujo resultado não cabe em um `float` é erro de execução. Já as operações entre valores `int` que ultrapassam os 32 bits não geram erro, e o resultado dá a volta, como em Java. Assim, `2147483647 + 1` resulta em `-2147483648`.
 
 ### Promoção e conversão
 
@@ -444,7 +446,7 @@ Toda mensagem informa a fase, a linha e a coluna (ambas contadas a partir de 1),
 Erro <fase> [linha L, coluna C]: <descrição>
 ```
 
-Os exemplos a seguir mostram o formato planejado. O texto exato das descrições poderá mudar durante a implementação.
+Os exemplos a seguir mostram um erro de cada fase.
 
 **Léxico**
 
